@@ -35,6 +35,30 @@ L.Icon.Default.mergeOptions({
     "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
 });
 
+const createRiderIcon = (isSelf) => {
+  const accent = isSelf ? "#F97316" : "#14B8A6";
+  const ring = isSelf ? "rgba(249, 115, 22, 0.28)" : "rgba(20, 184, 166, 0.28)";
+
+  return L.divIcon({
+    className: "",
+    iconSize: [42, 42],
+    iconAnchor: [21, 21],
+    popupAnchor: [0, -22],
+    html: `
+      <div style="position:relative;width:42px;height:42px;display:flex;align-items:center;justify-content:center;">
+        <div style="position:absolute;inset:0;border-radius:9999px;background:${ring};"></div>
+        <div style="position:relative;width:32px;height:32px;border-radius:9999px;background:#0C1017;border:2.5px solid ${accent};box-shadow:0 4px 12px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;">
+          ${
+            isSelf
+              ? `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="${accent}" stroke="${accent}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`
+              : `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>`
+          }
+        </div>
+      </div>
+    `,
+  });
+};
+
 const RideRoom = () => {
   const { roomId: roomCode } = useParams();
   const navigate = useNavigate();
@@ -468,7 +492,7 @@ const RideRoom = () => {
 
   const handleCopyCode = () => {
     navigator.clipboard.writeText(roomCode.toUpperCase());
-    alert("Room code copied to clipboard!");
+    toast.success("Room code copied to clipboard!");
   };
 
   if (isLoading)
@@ -485,57 +509,57 @@ const RideRoom = () => {
     );
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 h-[calc(100vh-120px)] animate-in fade-in duration-500">
+    <div className="flex flex-col lg:flex-row gap-6 h-[calc(100vh-120px)] animate-fade-in">
       {/* LEFT PANEL */}
       <div className="w-full lg:w-1/3 flex flex-col gap-4 h-full">
-        <div className="shrink-0 bg-surface border border-surface/50 rounded-2xl p-5 shadow-lg">
+        <div className="shrink-0 glass-panel rounded-2xl p-5 shadow-xl">
           <div className="flex justify-between items-start mb-4">
             <div className="pr-2 overflow-hidden">
-              <h1 className="text-xl font-bold text-textMain mb-1 truncate">
+              <h1 className="text-xl font-extrabold text-textMain mb-1 truncate tracking-tight">
                 {ride.name}
               </h1>
-              <div className="flex items-center gap-2 text-primary text-xs font-medium">
+              <div className="flex items-center gap-2 text-primary text-xs font-semibold">
                 <span className="relative flex h-2 w-2 shrink-0">
                   <span
                     className={`absolute inline-flex h-full w-full rounded-full opacity-75 ${ride.status === "active" ? "bg-primary animate-ping" : "bg-surface"}`}
                   ></span>
                   <span
-                    className={`relative inline-flex rounded-full h-2 w-2 ${ride.status === "active" ? "bg-primary" : ride.status === "completed" ? "bg-green-500" : "bg-textMuted"}`}
+                    className={`relative inline-flex rounded-full h-2 w-2 ${ride.status === "active" ? "bg-primary" : ride.status === "completed" ? "bg-emerald-500" : "bg-textMuted"}`}
                   ></span>
                 </span>
                 {ride.status.charAt(0).toUpperCase() + ride.status.slice(1)} •{" "}
-                <span className="uppercase text-[10px] bg-background px-1.5 py-0.5 rounded border border-surface text-textMuted shrink-0">
+                <span className="uppercase text-[10px] bg-background/80 px-2 py-0.5 rounded-full border border-white/[0.08] text-textMuted shrink-0">
                   {ride.visibility}
                 </span>
               </div>
             </div>
             <button
               onClick={handleCopyCode}
-              className="shrink-0 text-xs font-mono font-bold bg-background border border-surface px-3 py-1.5 rounded-lg hover:text-primary transition-colors flex items-center gap-2"
+              className="shrink-0 text-xs font-mono font-bold bg-background/80 border border-white/[0.1] px-3 py-1.5 rounded-xl hover:text-primary hover:border-primary/40 transition-all flex items-center gap-2"
             >
               CODE: {roomCode.toUpperCase()}
             </button>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-background p-3 rounded-xl border border-surface overflow-hidden">
-              <MapPin className="h-4 w-4 text-amber-500 mb-1.5" />
-              <p className="text-[10px] text-textMuted uppercase tracking-wider">
+            <div className="bg-background/80 p-3 rounded-xl border border-white/[0.06] overflow-hidden">
+              <MapPin className="h-4 w-4 text-accent mb-1.5" />
+              <p className="text-[10px] text-textMuted uppercase tracking-wider font-semibold">
                 Route ({ride.distance}km)
               </p>
               <p
-                className="font-bold text-textMain text-sm truncate"
+                className="font-bold text-textMain text-xs sm:text-sm truncate mt-0.5"
                 title={`${ride.startLocation.name} to ${ride.destination.name}`}
               >
                 {ride.startLocation.name} ➔ {ride.destination.name}
               </p>
             </div>
-            <div className="bg-background p-3 rounded-xl border border-surface overflow-hidden">
-              <Clock className="h-4 w-4 text-blue-500 mb-1.5" />
-              <p className="text-[10px] text-textMuted uppercase tracking-wider">
+            <div className="bg-background/80 p-3 rounded-xl border border-white/[0.06] overflow-hidden">
+              <Clock className="h-4 w-4 text-sky-400 mb-1.5" />
+              <p className="text-[10px] text-textMuted uppercase tracking-wider font-semibold">
                 Time
               </p>
-              <p className="font-bold text-textMain text-sm truncate">
+              <p className="font-bold text-textMain text-xs sm:text-sm truncate mt-0.5 font-mono">
                 {ride.date} • {ride.time}
               </p>
             </div>
@@ -641,15 +665,15 @@ const RideRoom = () => {
         )}
 
         {/* Riders List */}
-        <div className="flex-1 min-h-0 bg-surface border border-surface/50 rounded-2xl p-5 shadow-lg flex flex-col">
+        <div className="flex-1 min-h-0 glass-panel rounded-2xl p-5 shadow-xl flex flex-col">
           <div className="flex items-center gap-2 mb-4 shrink-0">
-            <Users className="h-4 w-4 text-textMuted" />
-            <h2 className="text-base font-bold text-textMain">
+            <Users className="h-4 w-4 text-primary" />
+            <h2 className="text-sm font-bold uppercase tracking-wider text-textMain">
               Active Riders ({riders.length}/{ride.maxRiders || 10})
             </h2>
           </div>
 
-          <div className="space-y-3 overflow-y-auto pr-2 pb-2">
+          <div className="space-y-2.5 overflow-y-auto pr-1 pb-2">
             {riders.length === 0 && (
               <p className="text-sm text-textMuted text-center mt-4">
                 Waiting for GPS signal...
@@ -658,18 +682,18 @@ const RideRoom = () => {
             {riders.map((rider) => (
               <div
                 key={rider.id}
-                className="flex items-center justify-between p-2.5 bg-background rounded-xl border border-surface hover:border-primary/30 transition-colors"
+                className="flex items-center justify-between p-3 bg-background/80 rounded-xl border border-white/[0.06] hover:border-primary/35 transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-full bg-primary/20 border border-primary flex items-center justify-center text-primary font-bold text-sm uppercase">
+                  <div className="h-9 w-9 rounded-full bg-primary/15 border border-primary/40 flex items-center justify-center text-primary font-bold text-sm uppercase">
                     {rider.name.charAt(0)}
                   </div>
                   <div>
                     <p className="font-bold text-textMain text-sm">
                       {rider.name}
                     </p>
-                    <p className="text-[10px] text-textMuted flex items-center gap-1 mt-0.5">
-                      <Navigation className="h-3 w-3" /> {rider.speed}
+                    <p className="text-[11px] font-mono text-textMuted flex items-center gap-1 mt-0.5">
+                      <Navigation className="h-3 w-3 text-primary" /> {rider.speed}
                     </p>
                   </div>
                 </div>
@@ -681,7 +705,7 @@ const RideRoom = () => {
         {!isCreator ? (
           <button
             onClick={handleLeaveRide}
-            className="shrink-0 w-full py-3 bg-red-500/10 hover:bg-red-500/20 text-red-500 font-bold rounded-2xl flex items-center justify-center gap-2 transition-colors border border-red-500/20 text-sm"
+            className="shrink-0 w-full py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-bold rounded-2xl flex items-center justify-center gap-2 transition-colors border border-red-500/25 text-sm"
           >
             <PhoneOff className="h-4 w-4" /> Leave Ride Room
           </button>
@@ -691,7 +715,7 @@ const RideRoom = () => {
               socket.emit("leaveRoom", roomCode);
               navigate("/dashboard");
             }}
-            className="shrink-0 w-full py-3 bg-surface hover:bg-background text-textMuted hover:text-textMain font-bold rounded-2xl flex items-center justify-center gap-2 transition-colors border border-surface/50 text-sm"
+            className="shrink-0 w-full py-3 glass-panel hover:bg-surfaceElevated text-textMuted hover:text-textMain font-bold rounded-2xl flex items-center justify-center gap-2 transition-colors text-sm"
           >
             <X className="h-4 w-4" /> Return to Hub (Keep Room Live)
           </button>
@@ -703,17 +727,17 @@ const RideRoom = () => {
         className={
           isFullscreen
             ? "fixed inset-0 z-50 w-screen h-[100dvh] bg-surface"
-            : "w-full lg:w-2/3 h-[50vh] lg:h-full bg-surface rounded-2xl border border-surface/50 overflow-hidden shadow-xl relative z-0"
+            : "w-full lg:w-2/3 h-[50vh] lg:h-full glass-panel rounded-2xl overflow-hidden shadow-2xl relative z-0"
         }
       >
         {/* Fullscreen Toggle Button */}
         <button
           onClick={() => {
             setIsFullscreen(!isFullscreen);
-            // 🔴 THE LEAFLET HACK: Force Leaflet to recalculate tile sizes after the CSS transition
             setTimeout(() => window.dispatchEvent(new Event("resize")), 100);
           }}
-          className="absolute top-4 right-4 z-[1000] bg-background/90 backdrop-blur-sm border border-surface p-2.5 rounded-xl text-textMain hover:text-primary transition-all shadow-xl"
+          aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+          className="absolute top-4 right-4 z-[1000] bg-background/90 backdrop-blur-md border border-white/[0.12] p-2.5 rounded-xl text-textMain hover:text-primary transition-all shadow-xl"
         >
           {isFullscreen ? (
             <Minimize className="h-5 w-5" />
@@ -746,23 +770,31 @@ const RideRoom = () => {
             updateWhenIdle={true}
           />
           {riders.length > 0 ? (
-            riders.map((rider) => (
-              <Marker
-                key={rider.id}
-                position={[
-                  rider.lat || ride.startLocation.coords.lat,
-                  rider.lng || ride.startLocation.coords.lng,
-                ]}
-              >
-                <Popup className="font-bold text-gray-900">{rider.name}</Popup>
-              </Marker>
-            ))
+            riders.map((rider) => {
+              const myId = (user?._id || user?.id)?.toString();
+              const isSelf = rider.name === "You" || (myId && rider.id === myId);
+              return (
+                <Marker
+                  key={rider.id}
+                  position={[
+                    rider.lat || ride.startLocation.coords.lat,
+                    rider.lng || ride.startLocation.coords.lng,
+                  ]}
+                  icon={createRiderIcon(isSelf)}
+                >
+                  <Popup className="font-bold text-gray-900">
+                    {rider.name} {rider.speed ? `• ${rider.speed}` : ""}
+                  </Popup>
+                </Marker>
+              );
+            })
           ) : (
             <Marker
               position={[
                 ride.startLocation.coords.lat,
                 ride.startLocation.coords.lng,
               ]}
+              icon={createRiderIcon(true)}
             >
               <Popup>Waiting for GPS signal...</Popup>
             </Marker>
@@ -772,9 +804,9 @@ const RideRoom = () => {
             <GeoJSON
               data={routeGeoJSON}
               style={{
-                color: "#22C55E",
+                color: "#F97316",
                 weight: 4,
-                opacity: 0.7,
+                opacity: 0.8,
                 dashArray: "10, 10",
               }}
             />
@@ -784,8 +816,8 @@ const RideRoom = () => {
 
       {/* EDIT MODAL */}
       {showEditModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-surface border border-surface rounded-3xl p-6 w-full max-w-2xl shadow-2xl overflow-y-auto max-h-[90vh]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-fade-in">
+          <div className="glass-panel rounded-3xl p-6 w-full max-w-2xl shadow-2xl overflow-y-auto max-h-[90vh] animate-scale-in">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-xl font-bold text-textMain">
                 Edit Ride Details
@@ -957,8 +989,8 @@ const RideRoom = () => {
       )}
       {/* 🔴 CUSTOM CONFIRMATION MODAL */}
       {confirmAction.isOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-surface border border-surface/50 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-fade-in">
+          <div className="glass-panel rounded-2xl p-6 w-full max-w-sm shadow-2xl animate-scale-in">
             <h3 className="text-xl font-bold text-textMain mb-2">
               {confirmAction.title}
             </h3>
