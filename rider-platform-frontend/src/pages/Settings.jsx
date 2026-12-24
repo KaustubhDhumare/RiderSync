@@ -5,12 +5,11 @@ import { AuthContext } from '../context/AuthContext';
 import { authApi } from '../api/authApi';
 
 const Settings = () => {
-  const { user, setUser } = useContext(AuthContext); 
+  const { user, setUser } = useContext(AuthContext);
   const [activeTab, setActiveTab] = useState('account');
 
   const [status, setStatus] = useState({ type: '', message: '' });
 
-  // 🔴 Added phone to state
   const [profileForm, setProfileForm] = useState({
     name: '',
     email: '',
@@ -30,7 +29,6 @@ const Settings = () => {
     { id: 'security', label: 'Password & Security', icon: Lock },
   ];
 
-  // 🔴 Pre-fill includes phone
   useEffect(() => {
     if (user) {
       setProfileForm({
@@ -53,28 +51,26 @@ const Settings = () => {
     setStatus({ type: 'loading', message: '' });
 
     try {
-      // 🔴 Send phone to backend
       const res = await authApi.updateProfile({
         name: profileForm.name,
         email: profileForm.email,
         phone: profileForm.phone,
         bio: profileForm.bio
       });
-      
+
       setStatus({ type: 'success', message: res.message || 'Profile successfully updated.' });
-      
+
       if (setUser && user) {
-        // 🔴 Safely merge the new fields including phone
-        const updatedUser = { 
-          ...user, 
-          name: res.name, 
-          email: res.email, 
+        const updatedUser = {
+          ...user,
+          name: res.name,
+          email: res.email,
           phone: res.phone,
-          bio: res.bio 
+          bio: res.bio
         };
-        
-        setUser(updatedUser); 
-        
+
+        setUser(updatedUser);
+
         if (localStorage.getItem('user')) {
           localStorage.setItem('user', JSON.stringify(updatedUser));
         }
@@ -107,7 +103,7 @@ const Settings = () => {
         oldPassword: passwords.oldPassword,
         newPassword: passwords.newPassword
       });
-      
+
       setStatus({ type: 'success', message: res.message || 'Password successfully updated.' });
       setPasswords({ oldPassword: '', newPassword: '', confirmPassword: '' });
     } catch (err) {
@@ -116,103 +112,99 @@ const Settings = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
-      
+    <div className="max-w-6xl mx-auto animate-fade-up">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-textMain mb-2">Preferences</h1>
-        <p className="text-textMuted">Manage your account settings and security.</p>
+        <h1 className="text-3xl font-extrabold text-textMain mb-2 tracking-tight">Preferences</h1>
+        <p className="text-sm text-textMuted">Manage your account settings and security.</p>
       </div>
 
       <div className="flex flex-col md:flex-row gap-8">
-        
-        <div className="w-full md:w-64 space-y-2">
+        <div className="w-full md:w-64 space-y-2 shrink-0">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => {
                 setActiveTab(tab.id);
-                setStatus({ type: '', message: '' }); 
+                setStatus({ type: '', message: '' });
               }}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all duration-200 ${
-                activeTab === tab.id 
-                  ? 'bg-primary text-background shadow-lg shadow-primary/20' 
-                  : 'text-textMuted hover:bg-surface hover:text-textMain'
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-all duration-200 ${
+                activeTab === tab.id
+                  ? 'bg-primary text-background shadow-lg shadow-primary/25'
+                  : 'text-textMuted hover:bg-white/[0.05] hover:text-textMain'
               }`}
             >
-              <tab.icon className="h-5 w-5" /> {tab.label}
+              <tab.icon className="h-4 w-4" /> {tab.label}
             </button>
           ))}
         </div>
 
-        <div className="flex-1 bg-surface border border-surface/50 rounded-2xl p-6 md:p-8 shadow-xl">
-          
+        <div className="flex-1 glass-panel rounded-3xl p-6 md:p-8 shadow-2xl">
           {status.type === 'error' && (
-            <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3 text-red-500 text-sm font-bold">
+            <div className="mb-6 p-4 bg-red-500/10 border border-red-500/25 rounded-xl flex items-center gap-3 text-red-400 text-sm font-semibold animate-scale-in">
               <AlertCircle className="h-5 w-5 shrink-0" /> {status.message}
             </div>
           )}
           {status.type === 'success' && (
-            <div className="mb-6 p-4 bg-green-500/10 border border-green-500/20 rounded-xl flex items-center gap-3 text-green-500 text-sm font-bold">
+            <div className="mb-6 p-4 bg-primary/10 border border-primary/25 rounded-xl flex items-center gap-3 text-primary text-sm font-semibold animate-scale-in">
               <CheckCircle2 className="h-5 w-5 shrink-0" /> {status.message}
             </div>
           )}
 
           {/* ACCOUNT TAB */}
           {activeTab === 'account' && (
-            <form onSubmit={handleProfileUpdate} className="space-y-6 animate-in fade-in duration-300">
-              <h2 className="text-xl font-bold text-textMain border-b border-surface/50 pb-4">Account Details</h2>
-              
+            <form onSubmit={handleProfileUpdate} className="space-y-6 animate-fade-in">
+              <h2 className="text-xl font-bold text-textMain border-b border-white/[0.08] pb-4">Account Details</h2>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-textMuted mb-2">Full Name</label>
-                  <input 
-                    type="text" 
-                    value={profileForm.name} 
-                    onChange={(e) => setProfileForm({...profileForm, name: e.target.value})}
-                    className="w-full px-4 py-3 border border-surface bg-background rounded-xl text-textMain focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-colors" 
+                  <input
+                    type="text"
+                    value={profileForm.name}
+                    onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                    className="w-full px-4 py-3 border border-white/[0.08] bg-background/80 rounded-xl text-textMain focus:ring-2 focus:ring-primary/40 focus:border-primary/60 outline-none transition-all text-sm"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-textMuted mb-2">Email Address</label>
-                  <input 
-                    type="email" 
-                    value={profileForm.email} 
-                    onChange={(e) => setProfileForm({...profileForm, email: e.target.value})}
-                    className="w-full px-4 py-3 border border-surface bg-background rounded-xl text-textMain focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-colors" 
+                  <input
+                    type="email"
+                    value={profileForm.email}
+                    onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
+                    className="w-full px-4 py-3 border border-white/[0.08] bg-background/80 rounded-xl text-textMain focus:ring-2 focus:ring-primary/40 focus:border-primary/60 outline-none transition-all text-sm"
                   />
                 </div>
-                
-                {/* 🔴 New Phone Input */}
+
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-textMuted mb-2">Phone Number</label>
-                  <input 
-                    type="tel" 
-                    value={profileForm.phone} 
-                    onChange={(e) => setProfileForm({...profileForm, phone: e.target.value})}
+                  <input
+                    type="tel"
+                    value={profileForm.phone}
+                    onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
                     placeholder="+1 (555) 000-0000"
-                    className="w-full px-4 py-3 border border-surface bg-background rounded-xl text-textMain focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-colors" 
+                    className="w-full px-4 py-3 border border-white/[0.08] bg-background/80 rounded-xl text-textMain placeholder:text-textMuted/50 focus:ring-2 focus:ring-primary/40 focus:border-primary/60 outline-none transition-all text-sm"
                   />
                 </div>
 
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-textMuted mb-2">Bio</label>
-                  <textarea 
-                    rows="4" 
-                    value={profileForm.bio} 
-                    onChange={(e) => setProfileForm({...profileForm, bio: e.target.value})}
+                  <textarea
+                    rows="4"
+                    value={profileForm.bio}
+                    onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
                     placeholder="Tell other riders about yourself..."
-                    className="w-full px-4 py-3 border border-surface bg-background rounded-xl text-textMain focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-colors" 
+                    className="w-full px-4 py-3 border border-white/[0.08] bg-background/80 rounded-xl text-textMain placeholder:text-textMuted/50 focus:ring-2 focus:ring-primary/40 focus:border-primary/60 outline-none transition-all text-sm"
                   ></textarea>
                 </div>
               </div>
 
               <div className="pt-4 flex justify-start">
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={status.type === 'loading'}
-                  className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-secondary text-background font-bold rounded-xl transition-all disabled:opacity-50 disabled:hover:translate-y-0 shadow-lg shadow-primary/20"
+                  className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-secondary text-background font-bold rounded-xl transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 shadow-lg shadow-primary/25 text-sm"
                 >
-                  {status.type === 'loading' ? <Loader2 className="h-5 w-5 animate-spin" /> : <Save className="h-5 w-5" />}
+                  {status.type === 'loading' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   Update Profile
                 </button>
               </div>
@@ -221,65 +213,64 @@ const Settings = () => {
 
           {/* SECURITY TAB */}
           {activeTab === 'security' && (
-            <form onSubmit={handlePasswordChange} className="space-y-6 animate-in fade-in duration-300">
-              <div className="flex justify-between items-center border-b border-surface/50 pb-4">
+            <form onSubmit={handlePasswordChange} className="space-y-6 animate-fade-in">
+              <div className="flex justify-between items-center border-b border-white/[0.08] pb-4">
                 <h2 className="text-xl font-bold text-textMain">Change Password</h2>
-                
-                <button 
-                  type="button" 
+
+                <button
+                  type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="flex items-center gap-2 text-sm font-bold text-textMuted hover:text-primary transition-colors"
+                  className="flex items-center gap-2 text-xs font-bold text-textMuted hover:text-primary transition-colors"
                 >
                   {showPassword ? <><EyeOff className="h-4 w-4" /> Hide</> : <><Eye className="h-4 w-4" /> Show</>}
                 </button>
               </div>
-              
-              <div className="space-y-6 max-w-md">
+
+              <div className="space-y-5 max-w-md">
                 <div>
                   <label className="block text-sm font-medium text-textMuted mb-2">Current Password</label>
-                  <input 
-                    type={showPassword ? "text" : "password"} 
+                  <input
+                    type={showPassword ? "text" : "password"}
                     value={passwords.oldPassword}
-                    onChange={(e) => setPasswords({...passwords, oldPassword: e.target.value})}
-                    placeholder="••••••••" 
-                    className="w-full px-4 py-3 border border-surface bg-background rounded-xl text-textMain focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-colors" 
+                    onChange={(e) => setPasswords({ ...passwords, oldPassword: e.target.value })}
+                    placeholder="••••••••"
+                    className="w-full px-4 py-3 border border-white/[0.08] bg-background/80 rounded-xl text-textMain focus:ring-2 focus:ring-primary/40 focus:border-primary/60 outline-none transition-all text-sm"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-textMuted mb-2">New Password</label>
-                  <input 
-                    type={showPassword ? "text" : "password"} 
+                  <input
+                    type={showPassword ? "text" : "password"}
                     value={passwords.newPassword}
-                    onChange={(e) => setPasswords({...passwords, newPassword: e.target.value})}
-                    placeholder="••••••••" 
-                    className="w-full px-4 py-3 border border-surface bg-background rounded-xl text-textMain focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-colors" 
+                    onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })}
+                    placeholder="••••••••"
+                    className="w-full px-4 py-3 border border-white/[0.08] bg-background/80 rounded-xl text-textMain focus:ring-2 focus:ring-primary/40 focus:border-primary/60 outline-none transition-all text-sm"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-textMuted mb-2">Confirm New Password</label>
-                  <input 
-                    type={showPassword ? "text" : "password"} 
+                  <input
+                    type={showPassword ? "text" : "password"}
                     value={passwords.confirmPassword}
-                    onChange={(e) => setPasswords({...passwords, confirmPassword: e.target.value})}
-                    placeholder="••••••••" 
-                    className="w-full px-4 py-3 border border-surface bg-background rounded-xl text-textMain focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-colors" 
+                    onChange={(e) => setPasswords({ ...passwords, confirmPassword: e.target.value })}
+                    placeholder="••••••••"
+                    className="w-full px-4 py-3 border border-white/[0.08] bg-background/80 rounded-xl text-textMain focus:ring-2 focus:ring-primary/40 focus:border-primary/60 outline-none transition-all text-sm"
                   />
                 </div>
               </div>
 
               <div className="pt-4 flex justify-start">
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={status.type === 'loading'}
-                  className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-secondary text-background font-bold rounded-xl transition-all disabled:opacity-50 disabled:hover:translate-y-0 shadow-lg shadow-primary/20"
+                  className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-secondary text-background font-bold rounded-xl transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 shadow-lg shadow-primary/25 text-sm"
                 >
-                  {status.type === 'loading' ? <Loader2 className="h-5 w-5 animate-spin" /> : <Save className="h-5 w-5" />}
+                  {status.type === 'loading' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   Update Password
                 </button>
               </div>
             </form>
           )}
-
         </div>
       </div>
     </div>

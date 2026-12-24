@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28" fill="none">
+  <!-- Motorcycle Ignition Key pointing top-left (hotspot 2,2) -->
+  <!-- Key Blade -->
+  <path d="M2 2L14.5 14.5L12 17L9.5 14.5L8 16L6 14L4.5 15.5L2 13V2Z" fill="#E2E8F0" stroke="#0C1017" stroke-width="1.3" stroke-linejoin="round"/>
+  <!-- Blade Groove -->
+  <path d="M4.5 4.5L11.5 11.5" stroke="#64748B" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- Key Bow (Motorcycle Key Head) -->
+  <path d="M13.5 13.5C15.8 11.2 19.6 11.2 21.9 13.5L24.5 16.1C26.4 18 26.4 21.1 24.5 23L23 24.5C21.1 26.4 18 26.4 16.1 24.5L13.5 21.9C11.2 19.6 11.2 15.8 13.5 13.5Z" fill="#F97316" stroke="#0C1017" stroke-width="1.4"/>
+  <!-- Key Ring Hole -->
+  <circle cx="20.5" cy="20.5" r="2.1" fill="#0C1017"/>
+</svg>

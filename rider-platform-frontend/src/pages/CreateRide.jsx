@@ -4,7 +4,6 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { RideContext } from "../context/RideContext.jsx";
 import {
-  MapPin,
   Navigation,
   Calendar,
   Clock,
@@ -32,7 +31,6 @@ const CreateRide = () => {
   const [formError, setFormError] = useState("");
   const [isLocating, setIsLocating] = useState(false);
 
-  // 🔴 Calculate tomorrow's date in YYYY-MM-DD format to block past/current dates
   const today = new Date();
   const minDate = [
     today.getFullYear(),
@@ -53,13 +51,11 @@ const CreateRide = () => {
       async (position) => {
         const { latitude, longitude } = position.coords;
         try {
-          // Hit the free OpenStreetMap API to turn coordinates into a real address
           const res = await axios.get(
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
           );
           const addressName = res.data.display_name;
 
-          // Format it exactly how your app expects it
           const currentLocation = {
             name: addressName,
             coords: { lat: latitude, lng: longitude },
@@ -74,7 +70,7 @@ const CreateRide = () => {
           setIsLocating(false);
         }
       },
-      (error) => {
+      () => {
         setFormError(
           "Location access denied. Please allow GPS permissions in your browser.",
         );
@@ -130,33 +126,31 @@ const CreateRide = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="max-w-4xl mx-auto animate-fade-up">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-textMain mb-2">
+        <h1 className="text-3xl font-extrabold text-textMain mb-2 tracking-tight">
           Deploy a New Ride Room
         </h1>
-        <p className="text-textMuted">
+        <p className="text-sm text-textMuted">
           Set your route, schedule the start time, and invite your pack.
         </p>
       </div>
 
-      <div className="bg-surface border border-surface/50 rounded-2xl p-6 md:p-8 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -z-10"></div>
-
+      <div className="glass-panel rounded-3xl p-6 md:p-8 shadow-2xl">
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="space-y-8 relative z-10"
         >
           {formError && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-500 px-4 py-3 rounded-xl flex items-center gap-3 text-sm">
+            <div className="bg-red-500/10 border border-red-500/25 text-red-400 px-4 py-3 rounded-xl flex items-center gap-3 text-sm animate-scale-in">
               <AlertCircle className="h-5 w-5 shrink-0" />
               <p>{formError}</p>
             </div>
           )}
 
-          {/* General Information */}
+          {/* Route Details */}
           <div className="space-y-6">
-            <h2 className="text-xl font-bold text-textMain border-b border-surface/50 pb-2">
+            <h2 className="text-lg font-bold text-textMain border-b border-white/[0.08] pb-3">
               Route Details
             </h2>
 
@@ -168,10 +162,10 @@ const CreateRide = () => {
                 type="text"
                 {...register("name", { required: "Ride name is required" })}
                 placeholder="e.g., Sunday Morning Canyon Run"
-                className="block w-full px-4 py-3 border border-surface bg-background rounded-xl text-textMain focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors focus:outline-none"
+                className="block w-full px-4 py-3 border border-white/[0.08] bg-background/80 rounded-xl text-textMain placeholder:text-textMuted/50 focus:ring-2 focus:ring-primary/40 focus:border-primary/60 transition-all focus:outline-none text-sm"
               />
               {errors.name && (
-                <p className="mt-1 text-sm text-red-500">
+                <p className="mt-1.5 text-xs text-red-400">
                   {errors.name.message}
                 </p>
               )}
@@ -187,12 +181,12 @@ const CreateRide = () => {
                     type="button"
                     onClick={fetchCurrentLocation}
                     disabled={isLocating}
-                    className="text-xs font-bold text-primary flex items-center gap-1 hover:text-secondary transition-colors disabled:opacity-50"
+                    className="text-xs font-bold text-primary flex items-center gap-1.5 hover:text-secondary transition-colors disabled:opacity-50"
                   >
                     {isLocating ? (
-                      <Loader2 className="h-3 w-3 animate-spin" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <Navigation className="h-3 w-3" />
+                      <Navigation className="h-3.5 w-3.5" />
                     )}
                     Use Current GPS
                   </button>
@@ -201,7 +195,6 @@ const CreateRide = () => {
                 <LocationInput
                   placeholder="Search city, area, or landmark..."
                   onLocationSelect={setStartLoc}
-                  // We are passing the fetched address down so the input box updates visually
                   externalValue={startLoc ? startLoc.name : ""}
                 />
               </div>
@@ -220,20 +213,22 @@ const CreateRide = () => {
             </div>
 
             <div
-              className={`grid transition-[grid-template-rows] duration-500 ease-in-out ${distance > 0 ? "grid-rows-[1fr] mt-6" : "grid-rows-[0fr] mt-0"}`}
+              className={`grid transition-[grid-template-rows] duration-500 ease-in-out ${
+                distance > 0 ? "grid-rows-[1fr] mt-6" : "grid-rows-[0fr] mt-0"
+              }`}
             >
               <div className="overflow-hidden">
-                <div className="flex items-center gap-5 p-5 bg-primary/10 border border-primary/20 rounded-xl w-full shadow-inner">
-                  <div className="bg-background p-3 rounded-xl shrink-0 shadow-sm border border-surface/50">
-                    <Route className="h-7 w-7 text-primary" />
+                <div className="flex items-center gap-5 p-5 bg-primary/10 border border-primary/25 rounded-2xl w-full shadow-inner">
+                  <div className="bg-background/90 p-3 rounded-xl shrink-0 shadow-sm border border-white/[0.08]">
+                    <Route className="h-6 w-6 text-primary" />
                   </div>
                   <div className="flex flex-col justify-center">
-                    <p className="text-sm font-medium text-textMuted leading-tight mb-1">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-textMuted leading-tight mb-1">
                       Calculated Route Distance
                     </p>
-                    <p className="text-2xl font-bold text-textMain leading-tight">
+                    <p className="text-2xl font-extrabold font-mono text-textMain leading-tight">
                       {distance}{" "}
-                      <span className="text-base text-primary">km</span>
+                      <span className="text-sm font-sans text-primary">km</span>
                     </p>
                   </div>
                 </div>
@@ -241,9 +236,9 @@ const CreateRide = () => {
             </div>
           </div>
 
-          {/* Schedule & Limits */}
-          <div className="space-y-6 pt-4">
-            <h2 className="text-xl font-bold text-textMain border-b border-surface/50 pb-2">
+          {/* Schedule & Access */}
+          <div className="space-y-6 pt-2">
+            <h2 className="text-lg font-bold text-textMain border-b border-white/[0.08] pb-3">
               Schedule & Access
             </h2>
 
@@ -252,25 +247,24 @@ const CreateRide = () => {
                 <label className="block text-sm font-medium text-textMuted mb-2">
                   Date
                 </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Calendar className="h-5 w-5 text-textMuted" />
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <Calendar className="h-4 w-4 text-textMuted group-focus-within:text-primary transition-colors" />
                   </div>
                   <input
                     type="date"
-                    min={minDate} // 🔴 UI Lock: Calendar won't let them click past dates
+                    min={minDate}
                     {...register("date", {
                       required: "Date is required",
                       validate: (value) =>
                         value >= minDate ||
-                        "You cannot schedule a ride in the past. Select today or later.", // 🔴 Logic Lock
+                        "You cannot schedule a ride in the past. Select today or later.",
                     })}
-                    className="block w-full pl-10 pr-3 py-3 border border-surface bg-background rounded-xl text-textMain focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors focus:outline-none [color-scheme:dark]"
+                    className="block w-full pl-10 pr-3 py-3 border border-white/[0.08] bg-background/80 rounded-xl text-textMain focus:ring-2 focus:ring-primary/40 focus:border-primary/60 transition-all focus:outline-none text-sm [color-scheme:dark]"
                   />
                 </div>
-                {/* 🔴 Display validation error message */}
                 {errors.date && (
-                  <p className="mt-1 text-sm text-red-500">
+                  <p className="mt-1.5 text-xs text-red-400">
                     {errors.date.message}
                   </p>
                 )}
@@ -280,18 +274,18 @@ const CreateRide = () => {
                 <label className="block text-sm font-medium text-textMuted mb-2">
                   Time
                 </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Clock className="h-5 w-5 text-textMuted" />
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <Clock className="h-4 w-4 text-textMuted group-focus-within:text-primary transition-colors" />
                   </div>
                   <input
                     type="time"
                     {...register("time", { required: "Time is required" })}
-                    className="block w-full pl-10 pr-3 py-3 border border-surface bg-background rounded-xl text-textMain focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors focus:outline-none"
+                    className="block w-full pl-10 pr-3 py-3 border border-white/[0.08] bg-background/80 rounded-xl text-textMain focus:ring-2 focus:ring-primary/40 focus:border-primary/60 transition-all focus:outline-none text-sm [color-scheme:dark]"
                   />
                 </div>
                 {errors.time && (
-                  <p className="mt-1 text-sm text-red-500">
+                  <p className="mt-1.5 text-xs text-red-400">
                     {errors.time.message}
                   </p>
                 )}
@@ -301,13 +295,13 @@ const CreateRide = () => {
                 <label className="block text-sm font-medium text-textMuted mb-2">
                   Maximum Riders
                 </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Users className="h-5 w-5 text-textMuted" />
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <Users className="h-4 w-4 text-textMuted group-focus-within:text-primary transition-colors" />
                   </div>
                   <input
                     type="number"
-                    defaultValue={15} // Changed default to 15
+                    defaultValue={15}
                     {...register("maxRiders", {
                       min: {
                         value: 2,
@@ -318,12 +312,11 @@ const CreateRide = () => {
                         message: "Maximum limit is 15 riders per room",
                       },
                     })}
-                    className="block w-full pl-10 pr-3 py-3 border border-surface bg-background rounded-xl text-textMain focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors focus:outline-none"
+                    className="block w-full pl-10 pr-3 py-3 border border-white/[0.08] bg-background/80 rounded-xl text-textMain focus:ring-2 focus:ring-primary/40 focus:border-primary/60 transition-all focus:outline-none text-sm"
                   />
                 </div>
-                {/* 🔴 Added error rendering for the max rider limit */}
                 {errors.maxRiders && (
-                  <p className="mt-1 text-sm text-red-500">
+                  <p className="mt-1.5 text-xs text-red-400">
                     {errors.maxRiders.message}
                   </p>
                 )}
@@ -333,13 +326,13 @@ const CreateRide = () => {
                 <label className="block text-sm font-medium text-textMuted mb-2">
                   Visibility
                 </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Shield className="h-5 w-5 text-textMuted" />
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <Shield className="h-4 w-4 text-textMuted group-focus-within:text-primary transition-colors" />
                   </div>
                   <select
                     {...register("visibility")}
-                    className="block w-full pl-10 pr-3 py-3 border border-surface bg-background rounded-xl text-textMain focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors appearance-none focus:outline-none"
+                    className="block w-full pl-10 pr-3 py-3 border border-white/[0.08] bg-background/80 rounded-xl text-textMain focus:ring-2 focus:ring-primary/40 focus:border-primary/60 transition-all appearance-none focus:outline-none text-sm"
                   >
                     <option value="private">Private (Invite Link Only)</option>
                     <option value="public">Public (Visible on Map)</option>
@@ -349,18 +342,18 @@ const CreateRide = () => {
             </div>
           </div>
 
-          <div className="pt-6 flex justify-end gap-4">
+          <div className="pt-4 border-t border-white/[0.06] flex justify-end gap-3">
             <button
               type="button"
               onClick={() => navigate("/dashboard")}
-              className="px-6 py-3 font-bold text-textMain bg-surface border border-surface/50 rounded-xl hover:bg-background transition-colors"
+              className="px-6 py-3 font-semibold text-textMain bg-background/80 border border-white/[0.08] rounded-xl hover:bg-surfaceElevated transition-colors text-sm"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="px-8 py-3 font-bold text-background bg-primary rounded-xl hover:bg-secondary transition-all hover:-translate-y-0.5 shadow-lg shadow-primary/20 flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="px-8 py-3 font-bold text-background bg-primary rounded-xl hover:bg-secondary transition-all hover:-translate-y-0.5 shadow-lg shadow-primary/25 flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0 text-sm"
             >
               {isLoading ? (
                 <Loader2 className="animate-spin h-5 w-5" />

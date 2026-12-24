@@ -9,11 +9,11 @@ const LocationInput = ({ label, placeholder, onLocationSelect, externalValue }) 
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
 
-  // 🔴 1. Force the internal input state to match the parent's injected GPS value
+  // Force the internal input state to match the parent's injected GPS value
   useEffect(() => {
     if (externalValue) {
       setQuery(externalValue);
-      setShowDropdown(false); // Keep the dropdown closed when GPS auto-fills
+      setShowDropdown(false);
     }
   }, [externalValue]);
 
@@ -30,7 +30,7 @@ const LocationInput = ({ label, placeholder, onLocationSelect, externalValue }) 
               limit: 5
             }
           });
-          
+
           setSuggestions(res.data);
         } catch (error) {
           console.error("Geocoding error:", error);
@@ -40,17 +40,17 @@ const LocationInput = ({ label, placeholder, onLocationSelect, externalValue }) 
       } else {
         setSuggestions([]);
       }
-    }, 500); 
+    }, 500);
 
     return () => clearTimeout(delayDebounceFn);
   }, [query, showDropdown]);
 
   const handleSelect = (place) => {
     const shortName = place.display_name.split(',').slice(0, 3).join(',');
-    
+
     setQuery(shortName);
     setShowDropdown(false);
-    
+
     onLocationSelect({
       name: shortName,
       coords: {
@@ -62,12 +62,11 @@ const LocationInput = ({ label, placeholder, onLocationSelect, externalValue }) 
 
   return (
     <div className="relative">
-      {/* 🔴 2. Only render the label if it exists, preventing empty UI gaps */}
       {label && <label className="block text-sm font-medium text-textMuted mb-2">{label}</label>}
-      
-      <div className="relative">
-        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-          <MapPin className="h-5 w-5 text-textMuted" />
+
+      <div className="relative group">
+        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+          <MapPin className="h-4 w-4 text-textMuted group-focus-within:text-primary transition-colors" />
         </div>
         <input
           type="text"
@@ -77,25 +76,26 @@ const LocationInput = ({ label, placeholder, onLocationSelect, externalValue }) 
             setShowDropdown(true);
           }}
           placeholder={placeholder}
-          className="block w-full pl-10 pr-3 py-3 border border-surface bg-background rounded-xl text-textMain focus:ring-2 focus:ring-primary/50 focus:outline-none transition-colors"
+          className="block w-full pl-10 pr-10 py-3 border border-white/[0.08] bg-background/80 rounded-xl text-textMain placeholder:text-textMuted/50 focus:ring-2 focus:ring-primary/40 focus:border-primary/60 focus:outline-none transition-all text-sm"
         />
         {isSearching && (
-          <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
-            <Loader2 className="h-5 w-5 text-primary animate-spin" />
+          <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center">
+            <Loader2 className="h-4 w-4 text-primary animate-spin" />
           </div>
         )}
       </div>
 
       {/* Autocomplete Dropdown */}
       {showDropdown && suggestions.length > 0 && (
-        <ul className="absolute z-50 w-full mt-2 bg-surface border border-surface/50 rounded-xl shadow-xl max-h-60 overflow-y-auto">
+        <ul className="absolute z-50 w-full mt-2 bg-surface/95 backdrop-blur-xl border border-white/[0.1] rounded-xl shadow-2xl max-h-60 overflow-y-auto animate-scale-in">
           {suggestions.map((place, idx) => (
-            <li 
+            <li
               key={idx}
               onClick={() => handleSelect(place)}
-              className="px-4 py-3 hover:bg-background cursor-pointer text-sm text-textMain border-b border-surface/50 last:border-0 transition-colors"
+              className="px-4 py-3 hover:bg-primary/15 hover:text-primary cursor-pointer text-sm text-textMain border-b border-white/[0.06] last:border-0 transition-colors flex items-start gap-2.5"
             >
-              {place.display_name}
+              <MapPin className="h-4 w-4 text-primary/70 shrink-0 mt-0.5" />
+              <span className="line-clamp-2">{place.display_name}</span>
             </li>
           ))}
         </ul>
